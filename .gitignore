@@ -1,0 +1,22 @@
+# virtual environments
+.venv/
+venv/
+**/.venv/
+
+# vector databases
+chroma_db/
+chroma_db_*/
+**/chroma_db/
+**/chroma_db_*/
+
+# python cache
+__pycache__/
+*.pyc
+**/__pycache__/
+
+# large documents (kept out of git)
+*.docx
+*.doc
+
+# local archive of old prototypes / raw materials (not tracked)
+legacy/
