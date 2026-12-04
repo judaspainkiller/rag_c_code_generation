@@ -36,9 +36,9 @@ experiments/                # результаты, таблицы
 
 ## Фазы и критерии готовности
 
-**P0 — Гигиена** (`v0.1`): `.gitignore`, архив прототипов/venv в `legacy/`, единый `data/` без дублей, корневой venv, `README`+`config`. *Готово:* чистое дерево, артефакты игнорируются, данные дедуплицированы.
+**P0 — Гигиена** (`v0.1`) — ✅ **ВЫПОЛНЕНО** (02.12.2026, коммит `c75d4e6`, ветка `main`): `.gitignore`, архив прототипов в `legacy/`, единый `data/` (33 tutorial + textbooks), корневой `.venv`, `README`+`config`+`requirements`. Рабочее дерево чистое, артефакты игнорируются, данные дедуплицированы.
 
-**P1 — Консолидация** (`v0.2-core`): пакет `assistant/`, флаги `chunker={char,ast}`, `include_textbook`, `include_codebases`, `metrics`. Поведение v1 (char) и v2 (AST) — за флагами, без копий. *Готово:* `python -m assistant.cli --question … --chunker ast` воспроизводит прежний вывод.
+**P1 — Консолидация** (`v0.2-core`) — ✅ **ВЫПОЛНЕНО** (02.12.2026, тег `v0.2-core`): единый пакет `assistant/`, флаги `--chunker {char,ast}`, `--textbook`, `--codebases`, `--metrics`. Решения: `answer()` — 1 поиск + 1 генерация (двойной вызов устранён); индексы раздельные `chroma_db/<chunker>[-textbook][-codebases]`; кодбейзы `algorithms/interpreter/xv6` перенесены в `data/codebases/` и индексируются только по флагу (по умолчанию off); корневой `config.py` → `assistant/config.py`. Проверено: смоук (char/ast) + live через Ollama.
 
 **P2 — Корректность** (`v0.3-correct`): убрать двойные `search`/`invoke` (ровно 1+1 на запрос), реальный токенайзер, детерминизм, структурные метрики, unit-тесты (loaders/chunkers/retriever-mock/pipeline-mock/metrics). *Готово:* тесты зелёные, метрики адекватны.
 
