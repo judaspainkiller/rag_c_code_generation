@@ -11,7 +11,7 @@
 ```
 assistant/
   config.py            # Settings — единственный источник настроек
-  embeddings.py        # all-MiniLM-L6-v2
+  embeddings.py        # multilingual-e5-small (E5-префиксы query/passage)
   ingestion/
     loaders.py         # C-файлы, учебник (.docx), кодбейзы
     chunkers.py        # char / AST(C) / text
@@ -33,7 +33,7 @@ STARTPOINT.MD          # аудит состояния «до» (архив)
 ## Окружение
 - Python 3.12
 - Модель генерации: `qwen2.5-coder:7b` (Ollama, локально)
-- Эмбеддинги: `all-MiniLM-L6-v2`
+- Эмбеддинги: `intfloat/multilingual-e5-small` (по умолчанию), `all-MiniLM-L6-v2` — для сравнения
 - Векторная БД: Chroma
 
 ## Установка
@@ -47,6 +47,8 @@ pip install -r requirements.txt
 ```
 python -m assistant.cli --question "Напиши сортировку пузырьком" --chunker char --metrics
 python -m assistant.cli --question "..." --chunker ast
-# опции: --textbook  --codebases  --k N  --model NAME
+# опции: --textbook  --codebases  --k N  --model NAME  --embedding MODEL
 ```
-Индексы хранятся раздельно: `chroma_db/<chunker>[-textbook][-codebases]`.
+Индексы хранятся раздельно по модели и конфигурации:
+`chroma_db/<model>/<chunker>[-textbook][-codebases]`.
+Модель эмбеддингов можно переключить: `--embedding all-MiniLM-L6-v2`.

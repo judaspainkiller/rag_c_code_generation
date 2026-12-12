@@ -12,6 +12,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--question", "-q", required=True)
     parser.add_argument("--chunker", choices=["char", "ast"], default="char")
     parser.add_argument("--model", default=None)
+    parser.add_argument("--embedding", default=None)
     parser.add_argument("--k", type=int, default=4)
     parser.add_argument("--textbook", action="store_true")
     parser.add_argument("--codebases", action="store_true")
@@ -29,6 +30,8 @@ def main(argv: list[str] | None = None) -> None:
     settings.use_codebases = args.codebases
     if args.model:
         settings.model_name = args.model
+    if args.embedding:
+        settings.embedding_model = args.embedding
 
     result = answer(args.question, settings)
 

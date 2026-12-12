@@ -18,7 +18,7 @@ class Settings:
     num_predict: int = 1024
 
     # эмбеддинги
-    embedding_model: str = "all-MiniLM-L6-v2"
+    embedding_model: str = "intfloat/multilingual-e5-small"
 
     # чанкинг
     chunker: str = "char"  # "char" | "ast"
@@ -53,11 +53,16 @@ class Settings:
         return self.data_dir / "codebases"
 
     @property
+    def model_tag(self) -> str:
+        """Короткий тег модели эмбеддингов для каталога индекса."""
+        return self.embedding_model.split("/")[-1]
+
+    @property
     def persist_dir(self) -> Path:
-        """Каталог индекса, отдельный для каждой конфигурации (честный A/B)."""
+        """Каталог индекса: отдельный для модели и конфигурации (честный A/B)."""
         name = self.chunker
         if self.use_textbook:
             name += "-textbook"
         if self.use_codebases:
             name += "-codebases"
-        return self.index_dir / name
+        return self.index_dir / self.model_tag / name

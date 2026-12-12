@@ -40,6 +40,8 @@ experiments/                # результаты, таблицы
 
 **P1 — Консолидация** (`v0.2-core`) — ✅ **ВЫПОЛНЕНО** (02.12.2026, тег `v0.2-core`): единый пакет `assistant/`, флаги `--chunker {char,ast}`, `--textbook`, `--codebases`, `--metrics`. Решения: `answer()` — 1 поиск + 1 генерация (двойной вызов устранён); индексы раздельные `chroma_db/<chunker>[-textbook][-codebases]`; кодбейзы `algorithms/interpreter/xv6` перенесены в `data/codebases/` и индексируются только по флагу (по умолчанию off); корневой `config.py` → `assistant/config.py`. Проверено: смоук (char/ast) + live через Ollama.
 
+> **Технические доработки (после P1):** изменена модель эмбеддингов на `intfloat/multilingual-e5-small` (E5-префиксы `query:` / `passage:`), добавлен флаг `--embedding`, каталог индекса теперь включает тег модели (`chroma_db/<model>/<chunker>…`); `all-MiniLM-L6-v2` сохранён для сравнения в P4.
+
 **P2 — Корректность** (`v0.3-correct`): убрать двойные `search`/`invoke` (ровно 1+1 на запрос), реальный токенайзер, детерминизм, структурные метрики, unit-тесты (loaders/chunkers/retriever-mock/pipeline-mock/metrics). *Готово:* тесты зелёные, метрики адекватны.
 
 **P3 — Оценка** (`v0.4-eval`): `dataset.jsonl` (20–40 кейсов: tutor/algorithm/repo + «нет в контексте», поля `gold_answer`, `gold_sources` (+ `symbol`/`line`), `type`, `domain`); retrieval-метрики (hit@k, MRR, context precision/recall); `pass rate` (codewars/LLM-judge); RAGAS (faithfulness, answer relevancy); **baseline без контекста**; **единый замороженный (тег) датасет и корпус для честного v1 vs v2**; `report.py` → md/csv. *Готово:* воспроизводимая таблица сравнения.

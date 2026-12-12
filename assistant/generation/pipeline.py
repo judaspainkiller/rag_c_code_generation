@@ -51,6 +51,7 @@ def answer(
         "prompt_tokens": count_tokens(prompt),
         "response_tokens": count_tokens(text),
         "model": settings.model_name,
+        "embedding_model": settings.embedding_model,
         "chunker": settings.chunker,
     }
 
