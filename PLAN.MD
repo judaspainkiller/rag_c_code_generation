@@ -42,6 +42,8 @@ experiments/                # результаты, таблицы
 
 > **Технические доработки (после P1):** изменена модель эмбеддингов на `intfloat/multilingual-e5-small` (E5-префиксы `query:` / `passage:`), добавлен флаг `--embedding`, каталог индекса теперь включает тег модели (`chroma_db/<model>/<chunker>…`); `all-MiniLM-L6-v2` сохранён для сравнения в P4.
 
+> **Гибридный поиск (реализован, коммит `012a2b4`):** BM25 + dense через `EnsembleRetriever` (RRF, веса 0.5/0.5, `fetch_k=30`) за прежним фасадом `search(vector_store, query, k)` в `assistant/retrieval/retriever.py`; корпус для BM25 берётся из Chroma, ленивая сборка + кэш на процесс; токенизация с разбиением camelCase/snake_case; добавлен `rank-bm25==0.2.2`. Проверено смоуком: `bubble_sort.c` — источник №1 (4 документа).
+
 **P2 — Корректность** (`v0.3-correct`): убрать двойные `search`/`invoke` (ровно 1+1 на запрос), реальный токенайзер, детерминизм, структурные метрики, unit-тесты (loaders/chunkers/retriever-mock/pipeline-mock/metrics). *Готово:* тесты зелёные, метрики адекватны.
 
 **P3 — Оценка** (`v0.4-eval`): `dataset.jsonl` (20–40 кейсов: tutor/algorithm/repo + «нет в контексте», поля `gold_answer`, `gold_sources` (+ `symbol`/`line`), `type`, `domain`); retrieval-метрики (hit@k, MRR, context precision/recall); `pass rate` (codewars/LLM-judge); RAGAS (faithfulness, answer relevancy); **baseline без контекста**; **единый замороженный (тег) датасет и корпус для честного v1 vs v2**; `report.py` → md/csv. *Готово:* воспроизводимая таблица сравнения.
