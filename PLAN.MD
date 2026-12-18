@@ -16,7 +16,7 @@ assistant/
   retrieval/  retriever.py · router.py
   generation/ llm.py · prompts.py · pipeline.py   # answer() -> Answer(text, sources, metrics)
   eval/       dataset.jsonl · run_eval.py · report.py
-  cli.py
+  cli.py · api.py                                 # интерфейсы: CLI и FastAPI
 data/
   tutorial/                 # канонические ~32 сниппета (без дублей)
   textbooks/                # DOCX (вне git)
@@ -50,7 +50,7 @@ experiments/                # результаты, таблицы
 
 **P4 — Качество retrieval** (`v0.5-retrieval`): провести ablation **char vs AST** (см. раздел ниже) + отдельные факторы (эмбеддер MiniLM vs code-model, размер чанка, dense vs hybrid BM25+dense, реранкер, роутинг). Выбор лучшего конфига по метрикам P3. *Готово:* измеримое улучшение, конфиг зафиксирован.
 
-**P5 — Интерфейс** (`v0.6-cli`): UI-агностичный `answer()`, CLI-REPL + `ask`/`eval` + `--repo`, цитаты `file:line`. *Готово:* интерактив работает, ядро не зависит от CLI (готово к вебу/IDE).
+**P5 — Интерфейс** (`v0.6-interface`): UI-агностичный `answer()`; CLI-REPL + `ask`/`eval` + `--repo`, цитаты `file:line`; **FastAPI-слой** `assistant/api.py` (`POST /ask`, `POST /search`, `GET /health`; Pydantic-схемы; индекс/retriever строятся один раз в `lifespan`; `fastapi` в `requirements.txt`, `uvicorn` уже есть). *Готово:* CLI и API работают на общем ядре, ядро не зависит от интерфейса (готово к вебу/IDE).
 
 **P6 — Repo-режим** (`v0.7-repo`): индексация локального репозитория (инкрементально), промпт «где/как/объясни» с цитатами, скоуп на коллекцию репо. *Готово:* на демо-репо корректные ссылки на файлы.
 
@@ -87,7 +87,7 @@ experiments/                # результаты, таблицы
 
 ## Открытые вопросы (уточнить позже)
 - Число повторов N и/или набор метрик успеха задач — уточняются позже.
-- Интерфейс (CLI / веб / IDE / библиотека) — TBD; пайплайн UI-агностичен, дефолт CLI.
+- Интерфейс: CLI + FastAPI (P5); веб-UI/IDE/библиотека — TBD. Пайплайн UI-агностичен, дефолт CLI.
 - `kernel_code` — включать в индекс или нет; по умолчанию не индексируется.
 
 ## Риски
