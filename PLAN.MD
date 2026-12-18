@@ -44,6 +44,8 @@ experiments/                # результаты, таблицы
 
 > **Гибридный поиск (реализован, коммит `012a2b4`):** BM25 + dense через `EnsembleRetriever` (RRF, веса 0.5/0.5, `fetch_k=30`) за прежним фасадом `search(vector_store, query, k)` в `assistant/retrieval/retriever.py`; корпус для BM25 берётся из Chroma, ленивая сборка + кэш на процесс; токенизация с разбиением camelCase/snake_case; добавлен `rank-bm25==0.2.2`. Проверено смоуком: `bubble_sort.c` — источник №1 (4 документа).
 
+> **Конфигурируемый LLM (реализован):** провайдер/модель/базовый URL берутся из `.env` (`LLM_PROVIDER`, `LLM_REMOTE_MODEL`, `LLM_BASE_URL`; ключ — только `LLM_API_KEY` из `.env`, не логируется) или флагов `--provider/--model/--base-url`; `assistant/generation/llm.py` — `generate()` с адаптерами `ChatOllama`/`ChatOpenAI` (OpenAI-совместимый API), толерантный ретрай при неподдерживаемых параметрах (`dropped_params`), usage-токены в метриках; `experiments/models.json` — список моделей (`ModelSpec`); `.env` добавлен в `.gitignore`.
+
 **P2 — Корректность** (`v0.3-correct`): убрать двойные `search`/`invoke` (ровно 1+1 на запрос), реальный токенайзер, детерминизм, структурные метрики, unit-тесты (loaders/chunkers/retriever-mock/pipeline-mock/metrics). *Готово:* тесты зелёные, метрики адекватны.
 
 **P3 — Оценка** (`v0.4-eval`): `dataset.jsonl` (20–40 кейсов: tutor/algorithm/repo + «нет в контексте», поля `gold_answer`, `gold_sources` (+ `symbol`/`line`), `type`, `domain`); retrieval-метрики (hit@k, MRR, context precision/recall); `pass rate` (codewars/LLM-judge); RAGAS (faithfulness, answer relevancy); **baseline без контекста**; **единый замороженный (тег) датасет и корпус для честного v1 vs v2**; `report.py` → md/csv. *Готово:* воспроизводимая таблица сравнения.

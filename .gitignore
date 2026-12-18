@@ -20,3 +20,8 @@ __pycache__/
 
 # local archive of old prototypes / raw materials (not tracked)
 legacy/
+
+# secrets / local environment
+.env
+.env.*
+!.env.example

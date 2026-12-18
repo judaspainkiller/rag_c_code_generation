@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from assistant.config import Settings
-from assistant.generation.llm import build_llm
+from assistant.generation.llm import generate
 from assistant.generation.prompts import build_prompt
 from assistant.ingestion.indexer import build_or_load_index
 from assistant.metrics import count_tokens
@@ -26,7 +26,7 @@ def answer(
     settings: Settings | None = None,
     vector_store: Any | None = None,
 ) -> Answer:
-    settings = settings or Settings()
+    settings = settings or Settings.from_env()
 
     t0 = time.perf_counter()
     vs = vector_store if vector_store is not None else build_or_load_index(settings)
@@ -38,9 +38,12 @@ def answer(
     context = "\n\n---\n\n".join(d.page_content for d in docs)
     prompt = build_prompt(context, question)
 
-    llm = build_llm(settings)
-    text = llm.invoke(prompt)
+    result = generate(settings, prompt)
+    text = result.text
     t3 = time.perf_counter()
+
+    prompt_tokens = result.prompt_tokens if result.prompt_tokens is not None else count_tokens(prompt)
+    response_tokens = result.response_tokens if result.response_tokens is not None else count_tokens(text)
 
     metrics = {
         "index_or_load_time": round(t1 - t0, 3),
@@ -48,9 +51,11 @@ def answer(
         "generation_time": round(t3 - t2, 3),
         "total_time": round(t3 - t0, 3),
         "num_docs": len(docs),
-        "prompt_tokens": count_tokens(prompt),
-        "response_tokens": count_tokens(text),
-        "model": settings.model_name,
+        "prompt_tokens": prompt_tokens,
+        "response_tokens": response_tokens,
+        "provider": result.provider,
+        "model": result.model,
+        "dropped_params": result.dropped_params,
         "embedding_model": settings.embedding_model,
         "chunker": settings.chunker,
     }

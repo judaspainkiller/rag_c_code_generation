@@ -1,0 +1,22 @@
+[
+  {
+    "alias": "fast",
+    "provider": "openai",
+    "model": "openai/gpt-5.6-sol",
+    "base_url": null,
+    "api_key_env": "LLM_API_KEY",
+    "params": {}
+  },
+  {
+    "alias": "local-qwen",
+    "provider": "ollama",
+    "model": "qwen2.5-coder:7b",
+    "base_url": null,
+    "api_key_env": null,
+    "params": {
+      "temperature": 0.0,
+      "seed": 42,
+      "num_predict": 1024
+    }
+  }
+]

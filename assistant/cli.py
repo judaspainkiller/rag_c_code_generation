@@ -11,7 +11,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="assistant", description="C RAG assistant (P1 CLI)")
     parser.add_argument("--question", "-q", required=True)
     parser.add_argument("--chunker", choices=["char", "ast"], default="char")
+    parser.add_argument("--provider", choices=["ollama", "openai"], default=None)
     parser.add_argument("--model", default=None)
+    parser.add_argument("--base-url", default=None)
     parser.add_argument("--embedding", default=None)
     parser.add_argument("--k", type=int, default=4)
     parser.add_argument("--textbook", action="store_true")
@@ -23,13 +25,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
 
-    settings = Settings()
+    settings = Settings.from_env()
     settings.chunker = args.chunker
     settings.top_k = args.k
     settings.use_textbook = args.textbook
     settings.use_codebases = args.codebases
+    if args.provider:
+        settings.llm_provider = args.provider
     if args.model:
         settings.model_name = args.model
+    if args.base_url:
+        settings.api_base = args.base_url
     if args.embedding:
         settings.embedding_model = args.embedding
 
